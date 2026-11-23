@@ -9,6 +9,7 @@ namespace Core.Managers
     {
         public event Action<string>? JumpscareChanged;
         public event Action<int>? JumpscareChanceChanged;
+        public event Action<bool>? HideTrayIconChanged;
         private readonly IConfigService _configService;
         private UserModel _userModel;
 
@@ -27,6 +28,7 @@ namespace Core.Managers
 
         public int GetJumpscareChance() => _userModel.JumpscareChance;
         public string GetSelectedJumpscare() => _userModel.SelectedJumpscare;
+        public bool IsTrayIconHidden() => _userModel.HideTrayIcon;
         [SupportedOSPlatform("windows")]
         public bool IsAutostartEnabled()
         {
@@ -66,7 +68,17 @@ namespace Core.Managers
                 Save();
                 JumpscareChanged?.Invoke(jumpscare);
             }
-       }
+        }
+
+        public void SetHideTrayIcon(bool hide)
+        {
+            if (_userModel.HideTrayIcon != hide)
+            {
+                _userModel.HideTrayIcon = hide;
+                Save();
+                HideTrayIconChanged?.Invoke(hide);
+            }
+        }
 
         public void Reset()
         {
@@ -78,6 +90,7 @@ namespace Core.Managers
             }
             JumpscareChanged?.Invoke(_userModel.SelectedJumpscare);
             JumpscareChanceChanged?.Invoke(_userModel.JumpscareChance);
+            HideTrayIconChanged?.Invoke(_userModel.HideTrayIcon);
         }
 
         private void Save() => _configService.Save(_configService.UserConfigFilePath, _userModel);

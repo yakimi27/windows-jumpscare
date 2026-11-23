@@ -18,11 +18,18 @@ namespace Desktop
         private IUserManager _userManager = null!;
         private IJumpscareManager _jumpscareManager = null!;
         private Loop _loop = new Loop();
-        private NotifyIcon _trayIcon = null!;
+        private NotifyIcon? _trayIcon;
         private JumpscareWindow? _jumpscareWindow;
         private SettingsWindow? _settingsWindow;
         private ushort _frameFrequency;
         private readonly SemaphoreSlim _loadLock = new SemaphoreSlim(1, 1);
+
+        private const string SingleInstanceMutexName = @"Local\yakimi27.WindowsJumpscare.SingleInstanceMutex";
+        private const string SingleInstanceEventName = @"Local\yakimi27.WindowsJumpscare.ShowSettingsEvent";
+        private Mutex? _singleInstanceMutex;
+        private bool _ownsSingleInstanceMutex;
+        private EventWaitHandle? _showSettingsEvent;
+        private RegisteredWaitHandle? _registeredWaitHandle;
 
 #if DEBUG
         private HwndSource? _hotkeyHwndSource;
@@ -60,7 +67,30 @@ namespace Desktop
 
             try
             {
+                bool createdNew;
+                try
+                {
+                    _singleInstanceMutex = new Mutex(true, SingleInstanceMutexName, out createdNew);
+                    _ownsSingleInstanceMutex = createdNew;
+                }
+                catch (AbandonedMutexException)
+                {
+                    createdNew = true;
+                    _ownsSingleInstanceMutex = true;
+                }
+
+                if (!createdNew)
+                {
+                    SignalExistingInstance();
+                    Shutdown(0);
+                    return;
+                }
+
+                StartSingleInstanceListener();
+
                 _configService = new ConfigService();
+                _userManager = new UserManager(_configService);
+                _jumpscareManager = new JumpscareManager(_configService);
 
                 System.Drawing.Icon? trayIconImage = null;
                 try
@@ -81,7 +111,7 @@ namespace Desktop
                 _trayIcon = new NotifyIcon
                 {
                     Icon = trayIconImage,
-                    Visible = true,
+                    Visible = !_userManager.IsTrayIconHidden(),
                     Text = "Windows Jumpscare"
                 };
 
@@ -98,12 +128,10 @@ namespace Desktop
                         LogException("Error triggering jumpscare from tray", ex);
                     }
                 });
+                contextMenu.Items.Add("Hide tray icon", null, (s, args) => _userManager.SetHideTrayIcon(true));
                 contextMenu.Items.Add("Exit", null, (s, args) => Shutdown());
                 _trayIcon.ContextMenuStrip = contextMenu;
                 _trayIcon.DoubleClick += (s, args) => ShowMainWindow();
-
-                _userManager = new UserManager(_configService);
-                _jumpscareManager = new JumpscareManager(_configService);
 
                 var currentJumpscare = _userManager.GetSelectedJumpscare();
                 if (_jumpscareManager.GetByName(currentJumpscare) == null)
@@ -117,6 +145,7 @@ namespace Desktop
 
                 _userManager.JumpscareChanged += OnJumpscareChanged;
                 _userManager.JumpscareChanceChanged += OnJumpscareChanceChanged;
+                _userManager.HideTrayIconChanged += OnHideTrayIconChanged;
 
                 try
                 {
@@ -296,6 +325,54 @@ namespace Desktop
             _loop.UpdatePossibility(chance);
         }
 
+        private void OnHideTrayIconChanged(bool hide)
+        {
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (_trayIcon != null)
+                {
+                    _trayIcon.Visible = !hide;
+                }
+            });
+        }
+
+        private void StartSingleInstanceListener()
+        {
+            try
+            {
+                _showSettingsEvent = new EventWaitHandle(false, EventResetMode.AutoReset, SingleInstanceEventName);
+                _registeredWaitHandle = ThreadPool.RegisterWaitForSingleObject(
+                    _showSettingsEvent,
+                    (state, timedOut) =>
+                    {
+                        if (!timedOut)
+                        {
+                            Dispatcher.InvokeAsync(ShowMainWindow);
+                        }
+                    },
+                    null,
+                    Timeout.Infinite,
+                    executeOnlyOnce: false);
+            }
+            catch (Exception ex)
+            {
+                LogException("Failed to start single-instance IPC listener", ex);
+            }
+        }
+
+        private static void SignalExistingInstance()
+        {
+            try
+            {
+                using var existingEvent = EventWaitHandle.OpenExisting(SingleInstanceEventName);
+                existingEvent.Set();
+            }
+            catch (Exception ex)
+            {
+                LogException("Failed to signal existing application instance", ex);
+            }
+        }
+
         private async Task LoadJumpscareAsync(string jumpscareName)
         {
             await _loadLock.WaitAsync();
@@ -357,6 +434,31 @@ namespace Desktop
             UnregisterDebugHotkey();
 #endif
             _trayIcon?.Dispose();
+
+            if (_registeredWaitHandle != null && _showSettingsEvent != null)
+            {
+                _registeredWaitHandle.Unregister(_showSettingsEvent);
+                _registeredWaitHandle = null;
+            }
+            _showSettingsEvent?.Dispose();
+            _showSettingsEvent = null;
+
+            if (_singleInstanceMutex != null)
+            {
+                if (_ownsSingleInstanceMutex)
+                {
+                    try
+                    {
+                        _singleInstanceMutex.ReleaseMutex();
+                    }
+                    catch (ApplicationException)
+                    {
+                    }
+                    _ownsSingleInstanceMutex = false;
+                }
+                _singleInstanceMutex.Dispose();
+                _singleInstanceMutex = null;
+            }
         }
 
 #if DEBUG

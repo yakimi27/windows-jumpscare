@@ -49,6 +49,7 @@ namespace Desktop.Views
             InitializeComponent();
             InitializeControls();
             LoadSettings();
+            _userManager.HideTrayIconChanged += OnHideTrayIconChanged;
         }
 
         #region Initialization & Settings Helper Scaffolds
@@ -97,6 +98,7 @@ namespace Desktop.Views
 				FrequencySlider.Value = MapChanceToSliderValue(chance);
 
 				AutostartSwitch.IsChecked = _userManager.IsAutostartEnabled();
+				HideTrayIconSwitch.IsChecked = _userManager.IsTrayIconHidden();
 
 				UpdateCharacterPreview();
 			}
@@ -283,6 +285,34 @@ namespace Desktop.Views
             _userManager.SetAutostart(false);
         }
 
+        private void HideTrayIconSwitch_Checked(object sender, RoutedEventArgs e)
+        {
+            if (_isLoading) return;
+            _userManager.SetHideTrayIcon(true);
+        }
+
+        private void HideTrayIconSwitch_Unchecked(object sender, RoutedEventArgs e)
+        {
+            if (_isLoading) return;
+            _userManager.SetHideTrayIcon(false);
+        }
+
+        private void OnHideTrayIconChanged(bool hide)
+        {
+            Dispatcher.InvokeAsync(() =>
+            {
+                _isLoading = true;
+                try
+                {
+                    HideTrayIconSwitch.IsChecked = hide;
+                }
+                finally
+                {
+                    _isLoading = false;
+                }
+            });
+        }
+
         private async void TestJumpscareButton_Click(object sender, RoutedEventArgs e)
         {
 			if(_isLoading) return;
@@ -312,6 +342,7 @@ namespace Desktop.Views
         protected override void OnClosed(EventArgs e)
         {
             base.OnClosed(e);
+            _userManager.HideTrayIconChanged -= OnHideTrayIconChanged;
             try
             {
                 _previewCts?.Cancel();
