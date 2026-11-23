@@ -55,9 +55,12 @@ namespace Core.Managers
             {
                 chance = DefaultJumpscareChance;
             }
-            _userModel.JumpscareChance = chance;
-            Save();
-            JumpscareChanceChanged?.Invoke(chance);
+            if (_userModel.JumpscareChance != chance)
+            {
+                _userModel.JumpscareChance = chance;
+                Save();
+                JumpscareChanceChanged?.Invoke(chance);
+            }
         }
 
         public void SetSelectedJumpscare(string jumpscare)

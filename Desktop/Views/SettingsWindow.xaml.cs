@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -96,6 +97,7 @@ namespace Desktop.Views
 
 				int chance = _userManager.GetJumpscareChance();
 				FrequencySlider.Value = MapChanceToSliderValue(chance);
+				PossibilityTextBox.Text = chance.ToString();
 
 				AutostartSwitch.IsChecked = _userManager.IsAutostartEnabled();
 				HideTrayIconSwitch.IsChecked = _userManager.IsTrayIconHidden();
@@ -124,6 +126,48 @@ namespace Desktop.Views
             if (_isLoading) return;
 
             int chance = MapSliderValueToChance(FrequencySlider.Value);
+            _isLoading = true;
+            try
+            {
+                PossibilityTextBox.Text = chance.ToString();
+            }
+            finally
+            {
+                _isLoading = false;
+            }
+            _userManager.SetJumpscareChance(chance);
+        }
+
+        private void ApplyPossibilityTextInput()
+        {
+            if (_isLoading) return;
+
+            string rawText = PossibilityTextBox.Text.Trim();
+            int chance;
+            if (long.TryParse(rawText, out long parsedValue))
+            {
+                chance = (int)Math.Clamp(parsedValue, 1L, int.MaxValue);
+            }
+            else
+            {
+                chance = _userManager.GetJumpscareChance();
+                if (chance <= 0)
+                {
+                    chance = Constants.DefaultJumpscareChance;
+                }
+            }
+
+            _isLoading = true;
+            try
+            {
+                PossibilityTextBox.Text = chance.ToString();
+                FrequencySlider.Value = MapChanceToSliderValue(chance);
+            }
+            finally
+            {
+                _isLoading = false;
+            }
+
             _userManager.SetJumpscareChance(chance);
         }
 
@@ -271,6 +315,46 @@ namespace Desktop.Views
         {
             if (_isLoading) return;
             SaveJumpscareChance();
+        }
+
+        private void PossibilityTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            e.Handled = string.IsNullOrEmpty(e.Text) || !e.Text.All(char.IsAsciiDigit);
+        }
+
+        private void PossibilityTextBox_Pasting(object sender, DataObjectPastingEventArgs e)
+        {
+            if (e.DataObject.GetDataPresent(typeof(string)))
+            {
+                string? pastedText = (e.DataObject.GetData(typeof(string)) as string)?.Trim();
+                if (string.IsNullOrEmpty(pastedText) || !pastedText.All(char.IsAsciiDigit))
+                {
+                    e.CancelCommand();
+                }
+            }
+            else
+            {
+                e.CancelCommand();
+            }
+        }
+
+        private void PossibilityTextBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == Key.Space)
+            {
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Enter)
+            {
+                ApplyPossibilityTextInput();
+                PossibilityTextBox.CaretIndex = PossibilityTextBox.Text.Length;
+                e.Handled = true;
+            }
+        }
+
+        private void PossibilityTextBox_LostFocus(object sender, RoutedEventArgs e)
+        {
+            ApplyPossibilityTextInput();
         }
 
         private void AutostartSwitch_Checked(object sender, RoutedEventArgs e)
