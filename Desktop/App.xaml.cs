@@ -19,6 +19,8 @@ namespace Desktop
         private IJumpscareManager _jumpscareManager = null!;
         private Loop _loop = new Loop();
         private NotifyIcon? _trayIcon;
+        private System.Windows.Controls.ContextMenu? _trayContextMenu;
+        private HwndSource? _trayMessageSink;
         private JumpscareWindow? _jumpscareWindow;
         private SettingsWindow? _settingsWindow;
         private ushort _frameFrequency;
@@ -49,6 +51,9 @@ namespace Desktop
 
         [DllImport("kernel32.dll")]
         private static extern bool SetProcessWorkingSetSize(IntPtr handle, IntPtr minSize, IntPtr maxSize);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
 
         private void TrimWorkingSet()
         {
@@ -115,22 +120,7 @@ namespace Desktop
                     Text = "Windows Jumpscare"
                 };
 
-                var contextMenu = new ContextMenuStrip();
-                contextMenu.Items.Add("Show", null, (s, args) => ShowMainWindow());
-                contextMenu.Items.Add("Trigger jumpscare", null, onClick: async (s, args) =>
-                {
-                    try
-                    {
-                        await _loop.Trigger();
-                    }
-                    catch (Exception ex)
-                    {
-                        LogException("Error triggering jumpscare from tray", ex);
-                    }
-                });
-                contextMenu.Items.Add("Hide tray icon", null, (s, args) => _userManager.SetHideTrayIcon(true));
-                contextMenu.Items.Add("Exit", null, (s, args) => Shutdown());
-                _trayIcon.ContextMenuStrip = contextMenu;
+                _trayIcon.MouseUp += OnTrayIconMouseUp;
                 _trayIcon.DoubleClick += (s, args) => ShowMainWindow();
 
                 var currentJumpscare = _userManager.GetSelectedJumpscare();
@@ -436,6 +426,17 @@ namespace Desktop
 #if DEBUG
             UnregisterDebugHotkey();
 #endif
+            if (_trayContextMenu != null)
+            {
+                _trayContextMenu.IsOpen = false;
+                _trayContextMenu = null;
+            }
+            if (_trayMessageSink != null)
+            {
+                _trayMessageSink.RemoveHook(TraySinkWndProc);
+                _trayMessageSink.Dispose();
+                _trayMessageSink = null;
+            }
             _trayIcon?.Dispose();
 
             if (_registeredWaitHandle != null && _showSettingsEvent != null)
@@ -516,6 +517,119 @@ namespace Desktop
             }
         }
 #endif
+
+        private const int WmActivate = 0x0006;
+        private const int WaInactive = 0;
+
+        private void OnTrayIconMouseUp(object? sender, System.Windows.Forms.MouseEventArgs e)
+        {
+            if (e.Button == System.Windows.Forms.MouseButtons.Right)
+            {
+                Dispatcher.InvokeAsync(ShowTrayContextMenu);
+            }
+        }
+
+        private void ShowTrayContextMenu()
+        {
+            if (_trayMessageSink == null)
+            {
+                _trayMessageSink = new HwndSource(new HwndSourceParameters("WindowsJumpscareTraySink")
+                {
+                    Width = 0,
+                    Height = 0,
+                    WindowStyle = 0
+                });
+                _trayMessageSink.AddHook(TraySinkWndProc);
+            }
+
+            _trayContextMenu ??= CreateTrayContextMenu();
+
+            _trayContextMenu.IsOpen = false;
+            SetForegroundWindow(_trayMessageSink.Handle);
+            _trayContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+            _trayContextMenu.StaysOpen = true;
+            _trayContextMenu.IsOpen = true;
+        }
+
+        private IntPtr TraySinkWndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == WmActivate && ((int)wParam & 0xFFFF) == WaInactive)
+            {
+                if (_trayContextMenu is { IsOpen: true })
+                {
+                    _trayContextMenu.IsOpen = false;
+                }
+            }
+            return IntPtr.Zero;
+        }
+
+        private System.Windows.Controls.ContextMenu CreateTrayContextMenu()
+        {
+            var menu = new System.Windows.Controls.ContextMenu
+            {
+                FontFamily = new System.Windows.Media.FontFamily("Segoe UI Variable, Segoe UI"),
+                FontSize = 13
+            };
+
+            var showItem = new System.Windows.Controls.MenuItem
+            {
+                Header = "Show settings",
+                FontWeight = FontWeights.SemiBold,
+                Icon = CreateMenuIcon("\uE713")
+            };
+            showItem.Click += (s, args) => ShowMainWindow();
+
+            var triggerItem = new System.Windows.Controls.MenuItem
+            {
+                Header = "Trigger jumpscare",
+                Icon = CreateMenuIcon("\uE945")
+            };
+            triggerItem.Click += async (s, args) =>
+            {
+                try
+                {
+                    await _loop.Trigger();
+                }
+                catch (Exception ex)
+                {
+                    LogException("Error triggering jumpscare from tray", ex);
+                }
+            };
+
+            var hideTrayItem = new System.Windows.Controls.MenuItem
+            {
+                Header = "Hide tray icon",
+                Icon = CreateMenuIcon("\uED1A")
+            };
+            hideTrayItem.Click += (s, args) => _userManager.SetHideTrayIcon(true);
+
+            var exitItem = new System.Windows.Controls.MenuItem
+            {
+                Header = "Exit",
+                Icon = CreateMenuIcon("\uE7E8")
+            };
+            exitItem.Click += (s, args) => Shutdown();
+
+            menu.Items.Add(showItem);
+            menu.Items.Add(triggerItem);
+            menu.Items.Add(hideTrayItem);
+            menu.Items.Add(new System.Windows.Controls.Separator());
+            menu.Items.Add(exitItem);
+
+            return menu;
+        }
+
+        private static System.Windows.Controls.TextBlock CreateMenuIcon(string glyph)
+        {
+            return new System.Windows.Controls.TextBlock
+            {
+                Text = glyph,
+                FontFamily = new System.Windows.Media.FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
+                FontSize = 14,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Center
+            };
+        }
 
         private void ShowMainWindow()
         {
