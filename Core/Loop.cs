@@ -6,8 +6,9 @@ namespace Core
     {
         public const int DefaultPossibility = Constants.DefaultJumpscareChance;
         private readonly Random _random = new Random();
-        private bool _running;
+        private volatile bool _running;
         private volatile int _possibility;
+        private CancellationTokenSource? _cts;
 
         public event Func<Task>? OnTriggered;
 
@@ -26,37 +27,77 @@ namespace Core
             _possibility = newPossibility;
         }
 
-        public async Task StartAsync(int possibility)
+        public async Task StartAsync(int possibility, CancellationToken cancellationToken = default)
         {
             if (possibility <= 0)
             {
                 possibility = DefaultPossibility;
             }
             _possibility = possibility;
+
+            Stop();
+            var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            _cts = cts;
+            var token = cts.Token;
             _running = true;
 
-            while (_running)
+            try
             {
-                int currentPossibility = _possibility;
-                if (currentPossibility <= 0)
+                while (_running && !token.IsCancellationRequested)
                 {
-                    currentPossibility = DefaultPossibility;
-                }
+                    int currentPossibility = _possibility;
+                    if (currentPossibility <= 0)
+                    {
+                        currentPossibility = DefaultPossibility;
+                    }
 
-                if (_random.Next(currentPossibility) == 0)
-                {
+                    if (_random.Next(currentPossibility) == 0)
+                    {
+                        try
+                        {
+                            await Trigger();
+                        }
+                        catch (Exception ex)
+                        {
+                            Trace.TraceError($"Error triggering jumpscare: {ex}");
+                            Debug.WriteLine($"Error triggering jumpscare: {ex}");
+                        }
+                    }
+
                     try
                     {
-                        await Trigger();
+                        await Task.Delay(3000, token);
                     }
-                    catch (Exception ex)
+                    catch (OperationCanceledException) when (token.IsCancellationRequested)
                     {
-                        Trace.TraceError($"Error triggering jumpscare: {ex}");
-                        Debug.WriteLine($"Error triggering jumpscare: {ex}");
+                        break;
                     }
                 }
+            }
+            finally
+            {
+                if (ReferenceEquals(_cts, cts))
+                {
+                    _running = false;
+                    _cts = null;
+                }
+                cts.Dispose();
+            }
+        }
 
-                await Task.Delay(3000);
+        public void Stop()
+        {
+            _running = false;
+            var cts = Interlocked.Exchange(ref _cts, null);
+            if (cts != null)
+            {
+                try
+                {
+                    cts.Cancel();
+                }
+                catch (ObjectDisposedException)
+                {
+                }
             }
         }
 

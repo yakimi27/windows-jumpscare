@@ -25,6 +25,7 @@ namespace Desktop
         private SettingsWindow? _settingsWindow;
         private ushort _frameFrequency;
         private readonly SemaphoreSlim _loadLock = new SemaphoreSlim(1, 1);
+        private CancellationTokenSource? _loopCts;
 
         private const string SingleInstanceMutexName = @"Local\yakimi27.WindowsJumpscare.SingleInstanceMutex";
         private const string SingleInstanceEventName = @"Local\yakimi27.WindowsJumpscare.ShowSettingsEvent";
@@ -255,7 +256,8 @@ namespace Desktop
                     }).Task.Unwrap();
                 };
 
-                _ = _loop.StartAsync(_userManager.GetJumpscareChance());
+                _loopCts = new CancellationTokenSource();
+                _ = _loop.StartAsync(_userManager.GetJumpscareChance(), _loopCts.Token);
 
 #if DEBUG
                 RegisterDebugHotkey();
@@ -419,6 +421,14 @@ namespace Desktop
 
         protected override void OnExit(ExitEventArgs e)
         {
+            _loop.Stop();
+            if (_loopCts != null)
+            {
+                _loopCts.Cancel();
+                _loopCts.Dispose();
+                _loopCts = null;
+            }
+
             DispatcherUnhandledException -= OnDispatcherUnhandledException;
             AppDomain.CurrentDomain.UnhandledException -= OnCurrentDomainUnhandledException;
 
