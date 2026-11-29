@@ -45,20 +45,63 @@ namespace Desktop.Views
         internal FrameCache Cache => _cache;
         internal string AssetsPath => _assetsPath;
 
-        internal JumpscareWindow(FrameCache cache, string assetsPath, bool playAudio = true)
+        internal JumpscareWindow(FrameCache cache, string assetsPath, bool playAudio = true, string? customAudioPath = null)
         {
             InitializeComponent();
             _cache = cache;
             _assetsPath = assetsPath;
             Visibility = Visibility.Hidden;
 
-            _soundPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
-                $"{assetsPath}/scream.wav");
+            _soundPath = ResolveSoundPath(assetsPath, customAudioPath);
 
-            if (playAudio && File.Exists(_soundPath))
+            if (playAudio && !string.IsNullOrWhiteSpace(_soundPath) && File.Exists(_soundPath))
             {
                 _screamSound = new SoundPlayer(_soundPath);
             }
+        }
+
+        private static string ResolveSoundPath(string assetsPath, string? customAudioPath)
+        {
+            if (!string.IsNullOrWhiteSpace(customAudioPath))
+            {
+                return Path.IsPathRooted(customAudioPath)
+                    ? customAudioPath
+                    : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, customAudioPath);
+            }
+
+            if (string.IsNullOrWhiteSpace(assetsPath))
+            {
+                return string.Empty;
+            }
+
+            if (Path.IsPathRooted(assetsPath))
+            {
+                if (Directory.Exists(assetsPath))
+                {
+                    var defaultWav = Path.Combine(assetsPath, "scream.wav");
+                    if (File.Exists(defaultWav))
+                    {
+                        return defaultWav;
+                    }
+
+                    try
+                    {
+                        var anyWav = Directory.EnumerateFiles(assetsPath, "*.wav").FirstOrDefault();
+                        if (!string.IsNullOrEmpty(anyWav))
+                        {
+                            return anyWav;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"Failed to search for .wav files in '{assetsPath}': {ex}");
+                    }
+                }
+
+                return string.Empty;
+            }
+
+            return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, $"{assetsPath}/scream.wav");
         }
 
         /// <summary>
@@ -138,13 +181,16 @@ namespace Desktop.Views
         internal async Task PlayAndHide(ushort frequency)
         {
             if (_isPlaying || _isClosed) return;
+            if (_frames.Count == 0) return;
+
             _isPlaying = true;
             _playbackTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            int frameDelay = frequency > 0 ? frequency : 50;
 
             try
             {
                 if (_isClosed) return;
-                JumpscareImage.Source = _frames.Count > 0 ? _frames[0] : null;
+                JumpscareImage.Source = _frames[0];
                 await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
 
                 if (_isClosed) return;
@@ -157,7 +203,7 @@ namespace Desktop.Views
                 {
                     if (_isClosed) return;
                     JumpscareImage.Source = frame;
-                    await Task.Delay(frequency);
+                    await Task.Delay(frameDelay);
                 }
 
                 if (_isClosed) return;
@@ -201,6 +247,11 @@ namespace Desktop.Views
         private void PlaySound()
         {
             if (_screamSound == null || _isClosed) return;
+            if (string.IsNullOrWhiteSpace(_soundPath) || !File.Exists(_soundPath))
+            {
+                Debug.WriteLine($"Scream sound file is missing or moved: '{_soundPath}'");
+                return;
+            }
 
             try
             {

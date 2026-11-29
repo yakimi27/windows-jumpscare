@@ -69,8 +69,8 @@ namespace Core.Managers
             {
                 _userModel.SelectedJumpscare = jumpscare;
                 Save();
-                JumpscareChanged?.Invoke(jumpscare);
             }
+            JumpscareChanged?.Invoke(jumpscare);
         }
 
         public void SetHideTrayIcon(bool hide)

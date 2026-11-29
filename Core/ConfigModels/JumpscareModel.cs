@@ -12,6 +12,9 @@ namespace Core.ConfigModels
             public string AssetsPath { get; set; } = string.Empty;
             public byte FrameAmount { get; set; }
             public ushort FrameFrequency { get; set; }
+            public bool IsCustom { get; set; }
+            public List<string> FramePaths { get; set; } = [];
+            public string? AudioPath { get; set; }
         }
     }
 }

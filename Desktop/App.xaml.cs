@@ -404,11 +404,14 @@ namespace Desktop
                 }
 
                 FrameCache frameCache = new FrameCache(
-                    selectedJumpscare.FrameAmount,
-                    selectedJumpscare.AssetsPath,
+                    selectedJumpscare,
                     decodeWidth: 600);
 
-                var newWindow = new JumpscareWindow(frameCache, selectedJumpscare.AssetsPath);
+                var newWindow = new JumpscareWindow(
+                    frameCache,
+                    selectedJumpscare.AssetsPath,
+                    playAudio: true,
+                    customAudioPath: selectedJumpscare.AudioPath);
                 _frameFrequency = selectedJumpscare.FrameFrequency;
 
                 await newWindow.PreloadAsync();
