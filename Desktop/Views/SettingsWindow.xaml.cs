@@ -312,9 +312,16 @@ namespace Desktop.Views
         private void ShowCustomImportStatus(string message, bool isError)
         {
             CustomImportStatusText.Text = message;
-            CustomImportStatusText.Foreground = isError
-                ? System.Windows.Media.Brushes.IndianRed
-                : System.Windows.SystemColors.GrayTextBrush;
+            if (isError)
+            {
+                CustomImportStatusText.Foreground = (TryFindResource("SystemFillColorCriticalBrush") as System.Windows.Media.Brush)
+                    ?? System.Windows.Media.Brushes.IndianRed;
+            }
+            else
+            {
+                CustomImportStatusText.Foreground = (TryFindResource("TextFillColorSecondaryBrush") as System.Windows.Media.Brush)
+                    ?? System.Windows.SystemColors.GrayTextBrush;
+            }
             CustomImportStatusText.Visibility = string.IsNullOrWhiteSpace(message)
                 ? Visibility.Collapsed
                 : Visibility.Visible;

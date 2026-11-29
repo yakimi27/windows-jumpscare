@@ -5,69 +5,119 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Desktop"
         mc:Ignorable="d"
-        Title="Settings"
-        Width="560"
+        Title="Windows Jumpscare"
+        Width="680"
         SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
-        ResizeMode="NoResize">
+        ResizeMode="CanMinimize"
+        FontFamily="Segoe UI Variable, Segoe UI">
     <Window.Resources>
-        <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"/>
-
-        <Style x:Key="FocusVisual">
-            <Setter Property="Control.Template">
-                <Setter.Value>
-                    <ControlTemplate>
-                        <Rectangle Margin="-2" StrokeDashArray="1 2" Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" StrokeThickness="1.5"/>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <!-- Windows 11 Settings Card Style -->
+        <Style x:Key="SettingsCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
 
-        <!-- toggle switch style -->
-        <Style x:Key="ToggleSwitchStyle" TargetType="{x:Type CheckBox}">
-            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
+        <!-- Windows 11 ToggleSwitch Style -->
+        <Style x:Key="Win11ToggleSwitchStyle" TargetType="{x:Type CheckBox}">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type CheckBox}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Grid Width="46" Height="24" Cursor="Hand" Background="Transparent">
-                                <Border x:Name="SwitchBackground" CornerRadius="12" 
-                                        BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}" 
-                                        BorderThickness="1">
-                                    <Border.Background>
-                                        <SolidColorBrush x:Name="SwitchBackgroundBrush" Color="{DynamicResource {x:Static SystemColors.ControlColorKey}}"/>
-                                    </Border.Background>
-                                </Border>
-                                <Ellipse x:Name="SwitchThumb" Width="18" Height="18" 
-                                         Fill="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" 
-                                         HorizontalAlignment="Left" Margin="3,0,0,0">
+                            <TextBlock x:Name="StateText" Text="Off" FontSize="13" Margin="0,0,12,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            <Grid Width="40" Height="20" Background="Transparent">
+                                <Border x:Name="SwitchTrack" CornerRadius="10"
+                                        Background="{DynamicResource ControlAltFillColorSecondaryBrush}"
+                                        BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                        BorderThickness="1"/>
+                                <Ellipse x:Name="SwitchThumb" Width="12" Height="12"
+                                         Fill="{DynamicResource TextFillColorSecondaryBrush}"
+                                         HorizontalAlignment="Left" VerticalAlignment="Center"
+                                         Margin="4,0,0,0">
                                     <Ellipse.RenderTransform>
                                         <TranslateTransform x:Name="ThumbTransform" X="0"/>
                                     </Ellipse.RenderTransform>
                                 </Ellipse>
                             </Grid>
-                            <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource ControlAltFillColorTertiaryBrush}"/>
+                                <Setter TargetName="SwitchThumb" Property="Width" Value="14"/>
+                                <Setter TargetName="SwitchThumb" Property="Height" Value="14"/>
+                                <Setter TargetName="SwitchThumb" Property="Margin" Value="3,0,0,0"/>
+                            </Trigger>
                             <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="StateText" Property="Text" Value="On"/>
+                                <Setter TargetName="StateText" Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
+                                <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}"/>
+                                <Setter TargetName="SwitchThumb" Property="Fill" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/>
                                 <Setter TargetName="SwitchThumb" Property="RenderTransform">
                                     <Setter.Value>
-                                        <TranslateTransform X="22"/>
+                                        <TranslateTransform X="20"/>
                                     </Setter.Value>
                                 </Setter>
-                                <Setter TargetName="SwitchBackground" Property="Background" Value="{StaticResource SystemControlHighlightAccentBrush}"/>
                             </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="SwitchBackground" Property="Opacity" Value="0.85"/>
-                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsChecked" Value="True"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource AccentFillColorSecondaryBrush}"/>
+                                <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{DynamicResource AccentFillColorSecondaryBrush}"/>
+                            </MultiTrigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="SwitchBackground" Property="Opacity" Value="0.4"/>
+                                <Setter Property="Opacity" Value="0.45"/>
                             </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="SwitchBackground" Property="BorderBrush" Value="{StaticResource SystemControlHighlightAccentBrush}"/>
-                                <Setter TargetName="SwitchBackground" Property="BorderThickness" Value="2"/>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Windows 11 Navigation Pill TabItem Style -->
+        <Style x:Key="Win11TabItemStyle" TargetType="{x:Type TabItem}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabItem}">
+                        <Grid Background="Transparent" SnapsToDevicePixels="True">
+                            <Border x:Name="TabBorder" CornerRadius="6" Padding="{TemplateBinding Padding}"
+                                    Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+                                <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  RecognizesAccessKey="True"/>
+                            </Border>
+                            <Border x:Name="ActiveIndicator" Height="3" Width="18" CornerRadius="1.5"
+                                    VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                                    Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                    Visibility="Collapsed"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/>
+                                <Setter TargetName="ActiveIndicator" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -76,258 +126,346 @@
         </Style>
     </Window.Resources>
 
-    <TabControl x:Name="MainTabControl" Margin="16" BorderThickness="1"
-                BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
-                Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
-                AutomationProperties.Name="Main Settings Tabs">
-        <TabControl.Resources>
-            <Style TargetType="{x:Type TabItem}">
-                <Setter Property="Padding" Value="16,8"/>
-                <Setter Property="FontSize" Value="13"/>
-                <Setter Property="FontWeight" Value="SemiBold"/>
-                <Setter Property="Cursor" Value="Hand"/>
-            </Style>
-        </TabControl.Resources>
+    <Grid Margin="24,18,24,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-        <!-- Tab 1: Settings -->
-        <TabItem x:Name="SettingsTab" Header="Settings" AutomationProperties.Name="Settings Tab">
-            <Grid Margin="16">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="210"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+        <!-- App Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Vertical">
+                <TextBlock Text="Windows Jumpscare" FontSize="24" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                <TextBlock Text="Configure jumpscare character, trigger odds, and custom assets" FontSize="12"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
+            </StackPanel>
+        </Grid>
 
-                <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" 
-                           Text="Settings Menu" FontSize="22" FontWeight="Bold" Margin="0,0,0,16"/>
-
-                <!-- jumpscare -->
-                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,24,16" VerticalAlignment="Top">
-                    <TextBlock Text="Selected jumpscare" FontSize="14" FontWeight="SemiBold"/>
-                    <TextBlock Text="Choose character model" FontSize="12" 
-                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Margin="0,2,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,16">
+        <!-- Main TabControl -->
+        <TabControl x:Name="MainTabControl" Grid.Row="1"
+                    Background="Transparent" BorderThickness="0" Padding="0"
+                    ItemContainerStyle="{StaticResource Win11TabItemStyle}"
+                    AutomationProperties.Name="Main Settings Tabs">
+            <TabControl.Template>
+                <ControlTemplate TargetType="{x:Type TabControl}">
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <ComboBox x:Name="JumpscareComboBox" Grid.Column="0" Height="32" VerticalContentAlignment="Center"
-                                  AutomationProperties.Name="Selected Jumpscare Character"
-                                  SelectionChanged="JumpscareComboBox_SelectionChanged"/>
-                        <Button x:Name="RemoveCustomJumpscareButton" Grid.Column="1" Content="Remove"
-                                Height="32" Padding="10,0" Margin="8,0,0,0"
-                                Visibility="Collapsed" Cursor="Hand"
-                                FocusVisualStyle="{StaticResource FocusVisual}"
-                                AutomationProperties.Name="Remove Custom Jumpscare Button"
-                                Click="RemoveCustomJumpscareButton_Click"/>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" IsItemsHost="True" Margin="0,0,0,14"/>
+                        <ContentPresenter Grid.Row="1" ContentSource="SelectedContent"/>
                     </Grid>
-                    <Border Margin="0,8,0,0" CornerRadius="8" 
-                            Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" 
-                            BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}" 
-                            BorderThickness="1" HorizontalAlignment="Left" Width="140" Height="100">
+                </ControlTemplate>
+            </TabControl.Template>
+
+            <!-- Tab 1: Settings -->
+            <TabItem x:Name="SettingsTab" Header="General Settings" AutomationProperties.Name="Settings Tab">
+                <StackPanel>
+                    <!-- Card 1: Selected Jumpscare & Preview -->
+                    <Border Style="{StaticResource SettingsCardStyle}">
                         <Grid>
-                            <Grid.Clip>
-                                <RectangleGeometry RadiusX="7" RadiusY="7" Rect="0,0,138,98"/>
-                            </Grid.Clip>
-                            <Image x:Name="CharacterPreviewImage" Stretch="UniformToFill"
-                                   RenderOptions.BitmapScalingMode="HighQuality"
-                                   AutomationProperties.Name="Character Visual Preview"/>
-                            <TextBlock x:Name="PreviewPlaceholderText" Text="Preview Thumbnail" FontSize="11" 
-                                       TextWrapping="Wrap" TextAlignment="Center" Margin="6"
-                                       Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" 
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
+                                <TextBlock Text="Selected jumpscare" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="Choose which character model will jump out on screen" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,12"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" MaxWidth="260"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="JumpscareComboBox" Grid.Column="0" VerticalContentAlignment="Center"
+                                              AutomationProperties.Name="Selected Jumpscare Character"
+                                              SelectionChanged="JumpscareComboBox_SelectionChanged"/>
+                                    <Button x:Name="RemoveCustomJumpscareButton" Grid.Column="1" Content="Remove"
+                                            Padding="12,5" Margin="8,0,0,0"
+                                            Visibility="Collapsed" Cursor="Hand"
+                                            AutomationProperties.Name="Remove Custom Jumpscare Button"
+                                            Click="RemoveCustomJumpscareButton_Click"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <Border Grid.Column="1" CornerRadius="8" Width="156" Height="106"
+                                    Background="{DynamicResource LayerFillColorAltBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1" VerticalAlignment="Center">
+                                <Grid>
+                                    <Grid.Clip>
+                                        <RectangleGeometry RadiusX="7" RadiusY="7" Rect="0,0,154,104"/>
+                                    </Grid.Clip>
+                                    <Image x:Name="CharacterPreviewImage" Stretch="UniformToFill"
+                                           RenderOptions.BitmapScalingMode="HighQuality"
+                                           AutomationProperties.Name="Character Visual Preview"/>
+                                    <TextBlock x:Name="PreviewPlaceholderText" Text="Preview Thumbnail" FontSize="11"
+                                               TextWrapping="Wrap" TextAlignment="Center" Margin="8"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Card 2: Trigger Frequency -->
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Trigger frequency" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="Adjust how often jumpscares randomly trigger (checked every 3 seconds)" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="1 in " FontSize="13" VerticalAlignment="Center" Margin="0,0,4,0"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <TextBox x:Name="PossibilityTextBox" Width="115" Padding="8,4"
+                                         VerticalContentAlignment="Center" MaxLength="9"
+                                         InputMethod.IsInputMethodEnabled="False"
+                                         AutomationProperties.Name="Jumpscare Possibility (1 in N)"
+                                         PreviewTextInput="PossibilityTextBox_PreviewTextInput"
+                                         DataObject.Pasting="PossibilityTextBox_Pasting"
+                                         KeyDown="PossibilityTextBox_KeyDown"
+                                         LostFocus="PossibilityTextBox_LostFocus"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,12,0,0">
+                                <Slider x:Name="FrequencySlider" Minimum="1" Maximum="5" Value="2"
+                                        TickFrequency="1" IsSnapToTickEnabled="True" TickPlacement="None"
+                                        AutomationProperties.Name="Jumpscare Trigger Frequency"
+                                        ValueChanged="FrequencySlider_ValueChanged"/>
+                                <Grid Margin="2,4,2,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="1*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Rare" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Left"/>
+                                    <TextBlock Grid.Column="1" Text="Default" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="Increased" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="Frequent" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center"/>
+                                    <TextBlock Grid.Column="4" Text="Fast" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Card 3: Autostart -->
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Run at startup" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="Launch automatically in the background when you sign in to Windows" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <CheckBox x:Name="AutostartSwitch" Grid.Column="1"
+                                      Style="{StaticResource Win11ToggleSwitchStyle}"
+                                      AutomationProperties.Name="Autostart Background Service Switch"
+                                      Checked="AutostartSwitch_Checked" Unchecked="AutostartSwitch_Unchecked"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Card 4: Hide in System Tray -->
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Stealth mode (hide tray icon)" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="Hide the system tray icon. Re-launch the app executable to open settings" FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <CheckBox x:Name="HideTrayIconSwitch" Grid.Column="1"
+                                      Style="{StaticResource Win11ToggleSwitchStyle}"
+                                      AutomationProperties.Name="Hide in System Tray Switch"
+                                      Checked="HideTrayIconSwitch_Checked" Unchecked="HideTrayIconSwitch_Unchecked"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Card 5: Test Action -->
+                    <Border Style="{StaticResource SettingsCardStyle}" Margin="0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Test jumpscare" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="Immediately play the currently selected jumpscare across all monitors" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <Button x:Name="TestJumpscareButton" Grid.Column="1"
+                                    Style="{DynamicResource AccentButtonStyle}"
+                                    Content="⚡ Test Jumpscare" Padding="18,7"
+                                    FontWeight="SemiBold" Cursor="Hand" VerticalAlignment="Center"
+                                    AutomationProperties.Name="Test Jumpscare Button"
+                                    Click="TestJumpscareButton_Click"/>
                         </Grid>
                     </Border>
                 </StackPanel>
+            </TabItem>
 
-                <!-- freq -->
-                <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,24,16" VerticalAlignment="Top">
-                    <TextBlock Text="Trigger Frequency" FontSize="14" FontWeight="SemiBold"/>
-                    <TextBlock Text="How often jumpscares trigger" FontSize="12" 
-                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Margin="0,2,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,16">
-                    <Slider x:Name="FrequencySlider" Minimum="1" Maximum="5" Value="2"
-                            TickFrequency="1" IsSnapToTickEnabled="True" TickPlacement="BottomRight"
-                            AutomationProperties.Name="Jumpscare Trigger Frequency"
-                            ValueChanged="FrequencySlider_ValueChanged"/>
-                    <Grid Margin="0,4,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1*"/>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="1*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Rare" FontSize="11" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" HorizontalAlignment="Left"/>
-                        <TextBlock Grid.Column="1" Text="Default" FontSize="11" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" HorizontalAlignment="Center"/>
-                        <TextBlock Grid.Column="2" Text="Increased" FontSize="11" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" HorizontalAlignment="Center"/>
-                        <TextBlock Grid.Column="3" Text="Frequent" FontSize="11" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" HorizontalAlignment="Center"/>
-                        <TextBlock Grid.Column="4" Text="Fast" FontSize="11" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" HorizontalAlignment="Right"/>
-                    </Grid>
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="1 in " FontSize="12" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
-                        <TextBox x:Name="PossibilityTextBox" Width="110" Height="26" Padding="6,0"
-                                 VerticalContentAlignment="Center" MaxLength="9"
-                                 InputMethod.IsInputMethodEnabled="False"
-                                 AutomationProperties.Name="Jumpscare Possibility (1 in N)"
-                                 PreviewTextInput="PossibilityTextBox_PreviewTextInput"
-                                 DataObject.Pasting="PossibilityTextBox_Pasting"
-                                 KeyDown="PossibilityTextBox_KeyDown"
-                                 LostFocus="PossibilityTextBox_LostFocus"/>
-                        <TextBlock Text=" chance per check" FontSize="12" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
-                    </StackPanel>
-                </StackPanel>
+            <!-- Tab 2: Custom Jumpscare Loader -->
+            <TabItem x:Name="ImageLoaderTab" Header="Custom Jumpscare" AutomationProperties.Name="Custom Image Loader Tab">
+                <StackPanel>
+                    <!-- Card 1: Name -->
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="260"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Jumpscare name" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="Display name shown in the character selector" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <TextBox x:Name="CustomNameTextBox" Grid.Column="1" Padding="10,6"
+                                     VerticalAlignment="Center" VerticalContentAlignment="Center" MaxLength="50"
+                                     AutomationProperties.Name="Custom Jumpscare Name"/>
+                        </Grid>
+                    </Border>
 
-                <!-- autostart -->
-                <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,24,16" VerticalAlignment="Top">
-                    <TextBlock Text="Autostart" FontSize="14" FontWeight="SemiBold"/>
-                    <TextBlock Text="Run automatically on system startup" FontSize="12" 
-                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Margin="0,2,0,0"/>
-                </StackPanel>
-                <CheckBox x:Name="AutostartSwitch" Grid.Row="3" Grid.Column="1" 
-                          Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,0,16"
-                          AutomationProperties.Name="Autostart Background Service Switch"
-                          Checked="AutostartSwitch_Checked" Unchecked="AutostartSwitch_Unchecked"/>
+                    <!-- Card 2: Images / Frames -->
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Images or animation frames" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="Pick a single image, multiple frame files, or an entire folder" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,4"/>
+                                <TextBlock x:Name="CustomSourceSummaryText" Text="No image(s) or folder selected" FontSize="12"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="SelectCustomImagesButton" Content="Select Image(s)..." Padding="12,6"
+                                        Cursor="Hand"
+                                        AutomationProperties.Name="Select Custom Jumpscare Images"
+                                        Click="SelectCustomImagesButton_Click"/>
+                                <Button x:Name="SelectCustomFolderButton" Content="Select Folder..." Padding="12,6" Margin="8,0,0,0"
+                                        Cursor="Hand"
+                                        AutomationProperties.Name="Select Custom Jumpscare Folder"
+                                        Click="SelectCustomFolderButton_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
-                <!-- hide tray icon -->
-                <StackPanel Grid.Row="4" Grid.Column="0" Margin="0,0,24,16" VerticalAlignment="Top">
-                    <TextBlock Text="Hide in System Tray" FontSize="14" FontWeight="SemiBold"/>
-                    <TextBlock Text="Re-launch the app to open settings when hidden" FontSize="12" TextWrapping="Wrap"
-                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Margin="0,2,0,0"/>
-                </StackPanel>
-                <CheckBox x:Name="HideTrayIconSwitch" Grid.Row="4" Grid.Column="1" 
-                          Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,0,16"
-                          AutomationProperties.Name="Hide in System Tray Switch"
-                          Checked="HideTrayIconSwitch_Checked" Unchecked="HideTrayIconSwitch_Unchecked"/>
+                    <!-- Card 3: Audio -->
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Custom scream audio" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="Optional .wav sound played during the jumpscare" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,4"/>
+                                <TextBlock x:Name="CustomAudioSummaryText" Text="Audio: None (optional)" FontSize="12"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="SelectCustomAudioButton" Content="Select Audio (.wav)..." Padding="12,6"
+                                        Cursor="Hand"
+                                        AutomationProperties.Name="Select Optional Custom Jumpscare Audio"
+                                        Click="SelectCustomAudioButton_Click"/>
+                                <Button x:Name="ClearCustomAudioButton" Content="Clear" Padding="12,6" Margin="8,0,0,0"
+                                        Visibility="Collapsed" Cursor="Hand" ToolTip="Clear selected audio"
+                                        AutomationProperties.Name="Clear Custom Jumpscare Audio"
+                                        Click="ClearCustomAudioButton_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
-                <!-- test jumpscare -->
-                <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right">
-                    <Button x:Name="TestJumpscareButton" Content="⚡ Test Jumpscare" Height="36" Padding="20,6" 
-                            FontWeight="SemiBold" FontSize="14" Foreground="White" 
-                            Background="{StaticResource SystemControlHighlightAccentBrush}" BorderThickness="0" 
-                            Cursor="Hand" FocusVisualStyle="{StaticResource FocusVisual}"
-                            AutomationProperties.Name="Test Jumpscare Button"
-                            Click="TestJumpscareButton_Click"/>
-                </StackPanel>
-            </Grid>
-        </TabItem>
+                    <!-- Card 4: Frame Delay -->
+                    <Border Style="{StaticResource SettingsCardStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Frame duration" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="Delay between animation frames in milliseconds (default 60 ms)" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBox x:Name="CustomFrameFrequencyTextBox" Width="90" Padding="8,4"
+                                         VerticalContentAlignment="Center" MaxLength="5" Text="60"
+                                         InputMethod.IsInputMethodEnabled="False"
+                                         AutomationProperties.Name="Custom Jumpscare Frame Delay in Milliseconds"
+                                         PreviewTextInput="PossibilityTextBox_PreviewTextInput"
+                                         DataObject.Pasting="PossibilityTextBox_Pasting"/>
+                                <TextBlock Text=" ms" FontSize="13" VerticalAlignment="Center" Margin="6,0,0,0"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
-        <!-- Tab 2: Image Loader -->
-        <TabItem x:Name="ImageLoaderTab" Header="Image Loader" AutomationProperties.Name="Custom Image Loader Tab">
-            <Grid Margin="16">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="210"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" 
-                           Text="Custom Image Loader" FontSize="22" FontWeight="Bold" Margin="0,0,0,16"/>
-
-                <!-- name -->
-                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,24,16" VerticalAlignment="Top">
-                    <TextBlock Text="Jumpscare Name" FontSize="14" FontWeight="SemiBold"/>
-                    <TextBlock Text="Display name in character list" FontSize="12" TextWrapping="Wrap"
-                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Margin="0,2,0,0"/>
+                    <!-- Card 5: Save Custom Jumpscare -->
+                    <Border Style="{StaticResource SettingsCardStyle}" Margin="0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Save to library" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock x:Name="CustomImportStatusText" FontSize="12" Margin="0,2,0,0"
+                                           TextWrapping="Wrap" Visibility="Collapsed"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            </StackPanel>
+                            <Button x:Name="ImportCustomJumpscareButton" Grid.Column="1"
+                                    Style="{DynamicResource AccentButtonStyle}"
+                                    Content="+ Save Custom Jumpscare" Padding="18,7"
+                                    FontWeight="SemiBold" Cursor="Hand" VerticalAlignment="Center"
+                                    AutomationProperties.Name="Save Custom Jumpscare Button"
+                                    Click="ImportCustomJumpscareButton_Click"/>
+                        </Grid>
+                    </Border>
                 </StackPanel>
-                <TextBox x:Name="CustomNameTextBox" Grid.Row="1" Grid.Column="1" Height="30" Padding="8,0"
-                         Margin="0,0,0,16" VerticalAlignment="Center" VerticalContentAlignment="Center" MaxLength="50"
-                         AutomationProperties.Name="Custom Jumpscare Name"/>
-
-                <!-- image source -->
-                <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,24,16" VerticalAlignment="Top">
-                    <TextBlock Text="Images / Frames" FontSize="14" FontWeight="SemiBold"/>
-                    <TextBlock Text="Pick single image, frame sequence, or folder" FontSize="12" TextWrapping="Wrap"
-                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Margin="0,2,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,16">
-                    <StackPanel Orientation="Horizontal">
-                        <Button x:Name="SelectCustomImagesButton" Content="Select Image(s)..." Height="30" Padding="12,0"
-                                Cursor="Hand" FocusVisualStyle="{StaticResource FocusVisual}"
-                                AutomationProperties.Name="Select Custom Jumpscare Images"
-                                Click="SelectCustomImagesButton_Click"/>
-                        <Button x:Name="SelectCustomFolderButton" Content="Select Folder..." Height="30" Padding="12,0" Margin="8,0,0,0"
-                                Cursor="Hand" FocusVisualStyle="{StaticResource FocusVisual}"
-                                AutomationProperties.Name="Select Custom Jumpscare Folder"
-                                Click="SelectCustomFolderButton_Click"/>
-                    </StackPanel>
-                    <TextBlock x:Name="CustomSourceSummaryText" Text="No image(s) or folder selected" FontSize="11"
-                               Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
-                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
-                </StackPanel>
-
-                <!-- audio source -->
-                <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,24,16" VerticalAlignment="Top">
-                    <TextBlock Text="Custom Audio" FontSize="14" FontWeight="SemiBold"/>
-                    <TextBlock Text="Optional .wav scream sound" FontSize="12" TextWrapping="Wrap"
-                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Margin="0,2,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,0,0,16">
-                    <StackPanel Orientation="Horizontal">
-                        <Button x:Name="SelectCustomAudioButton" Content="Select Audio (.wav)..." Height="30" Padding="12,0"
-                                Cursor="Hand" FocusVisualStyle="{StaticResource FocusVisual}"
-                                AutomationProperties.Name="Select Optional Custom Jumpscare Audio"
-                                Click="SelectCustomAudioButton_Click"/>
-                        <Button x:Name="ClearCustomAudioButton" Content="Clear" Height="30" Padding="10,0" Margin="8,0,0,0"
-                                Visibility="Collapsed" Cursor="Hand" ToolTip="Clear selected audio"
-                                FocusVisualStyle="{StaticResource FocusVisual}"
-                                AutomationProperties.Name="Clear Custom Jumpscare Audio"
-                                Click="ClearCustomAudioButton_Click"/>
-                    </StackPanel>
-                    <TextBlock x:Name="CustomAudioSummaryText" Text="Audio: None (optional)" FontSize="11"
-                               Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
-                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
-                </StackPanel>
-
-                <!-- frame delay -->
-                <StackPanel Grid.Row="4" Grid.Column="0" Margin="0,0,24,16" VerticalAlignment="Top">
-                    <TextBlock Text="Frame Delay" FontSize="14" FontWeight="SemiBold"/>
-                    <TextBlock Text="Duration per frame in milliseconds" FontSize="12" TextWrapping="Wrap"
-                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Margin="0,2,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,16" VerticalAlignment="Center">
-                    <TextBox x:Name="CustomFrameFrequencyTextBox" Width="80" Height="28" Padding="6,0"
-                             VerticalContentAlignment="Center" MaxLength="5" Text="60"
-                             InputMethod.IsInputMethodEnabled="False"
-                             AutomationProperties.Name="Custom Jumpscare Frame Delay in Milliseconds"
-                             PreviewTextInput="PossibilityTextBox_PreviewTextInput"
-                             DataObject.Pasting="PossibilityTextBox_Pasting"/>
-                    <TextBlock Text=" ms per frame" FontSize="12" VerticalAlignment="Center"
-                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
-                </StackPanel>
-
-                <!-- save action -->
-                <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2">
-                    <TextBlock x:Name="CustomImportStatusText" FontSize="12" Margin="0,0,0,10"
-                               TextWrapping="Wrap" Visibility="Collapsed"
-                               Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
-                    <Button x:Name="ImportCustomJumpscareButton" Content="+ Save Custom Jumpscare" Height="36" Padding="20,6"
-                            HorizontalAlignment="Right" FontWeight="SemiBold" FontSize="14" Foreground="White"
-                            Background="{StaticResource SystemControlHighlightAccentBrush}" BorderThickness="0"
-                            Cursor="Hand" FocusVisualStyle="{StaticResource FocusVisual}"
-                            AutomationProperties.Name="Save Custom Jumpscare Button"
-                            Click="ImportCustomJumpscareButton_Click"/>
-                </StackPanel>
-            </Grid>
-        </TabItem>
-    </TabControl>
+            </TabItem>
+        </TabControl>
+    </Grid>
 </Window>
