@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:Desktop"
         mc:Ignorable="d"
         Title="Settings"
-        Width="520"
+        Width="560"
         SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize">
@@ -86,7 +86,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="210"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
@@ -134,11 +134,11 @@
                     ValueChanged="FrequencySlider_ValueChanged"/>
             <Grid Margin="0,4,0,0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="1*"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="Rare" FontSize="11" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" HorizontalAlignment="Left"/>
                 <TextBlock Grid.Column="1" Text="Default" FontSize="11" Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" HorizontalAlignment="Center"/>
@@ -176,7 +176,7 @@
         <!-- hide tray icon -->
         <StackPanel Grid.Row="4" Grid.Column="0" Margin="0,0,24,16" VerticalAlignment="Top">
             <TextBlock Text="Hide in System Tray" FontSize="14" FontWeight="SemiBold"/>
-            <TextBlock Text="Re-launch the app to open settings when hidden" FontSize="12" 
+            <TextBlock Text="Re-launch the app to open settings when hidden" FontSize="12" TextWrapping="Wrap"
                        Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" Margin="0,2,0,0"/>
         </StackPanel>
         <CheckBox x:Name="HideTrayIconSwitch" Grid.Row="4" Grid.Column="1" 
