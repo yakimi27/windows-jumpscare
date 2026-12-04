@@ -4,6 +4,13 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
+    <Authors>yakimi27</Authors>
+    <Company>yakimi27</Company>
+    <Product>Windows Jumpscare</Product>
+    <RepositoryUrl>https://github.com/yakimi27/windows-jumpscare</RepositoryUrl>
   </PropertyGroup>
 
 </Project>

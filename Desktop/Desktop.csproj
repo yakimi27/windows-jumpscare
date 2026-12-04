@@ -11,6 +11,12 @@
 		<Product>Windows Jumpscare</Product>
 		<AssemblyName>WindowsJumpscare</AssemblyName>
 		<AssemblyTitle>Windows Jumpscare</AssemblyTitle>
+		<Version>1.1.0</Version>
+		<AssemblyVersion>1.1.0.0</AssemblyVersion>
+		<FileVersion>1.1.0.0</FileVersion>
+		<Authors>yakimi27</Authors>
+		<Company>yakimi27</Company>
+		<RepositoryUrl>https://github.com/yakimi27/windows-jumpscare</RepositoryUrl>
 	</PropertyGroup>
 
 	<ItemGroup>
