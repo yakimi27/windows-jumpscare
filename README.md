@@ -9,11 +9,13 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/yakimi27/windows-jumpscare/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/Release-v1.1.0-blue?logo=github" alt="Release v1.1.0" /></a>
   <a href="https://dotnet.microsoft.com/download/dotnet/11.0"><img src="https://img.shields.io/badge/.NET-11.0-512BD4?logo=dotnet" alt=".NET 11" /></a>
   <a href="https://learn.microsoft.com/en-us/dotnet/desktop/wpf/"><img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6?logo=windows" alt="Platform: Windows" /></a>
   <a href="https://jrsoftware.org/isinfo.php"><img src="https://img.shields.io/badge/Installer-Inno%20Setup-orange" alt="Inno Setup" /></a>
-  <a href="https://github.com/yakimi27/windows-jumpscare"><img src="https://img.shields.io/badge/Roster-17%20Characters-red" alt="17 Characters" /></a>
-  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License" />
+  <a href="https://github.com/yakimi27/windows-jumpscare"><img src="https://img.shields.io/badge/Roster-17%2B%20Characters-red" alt="17+ Characters" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License" />
+  </a>
 </p>
 
 ---
@@ -39,16 +41,16 @@ Choose the distribution format that best fits your needs:
 ## Features
 
 - **17 Built-In Animatronic Jumpscares**: Complete cast of FNAF 2 and FNAF 3 animatronics with authentic frame animations and screams.
-- **Stealth Background Execution**: Operates quietly in the Windows system notification tray without cluttering the taskbar.
-- **Seamless Full-Screen Overlay**: Transparent, top-most borderless window rendering synchronized frame-by-frame animation and high-impact audio.
-- **Modern WPF Settings GUI**:
+- **Stealth Mode & Single-Instance Enforcement**: Operates quietly in the Windows notification tray with a styled WPF menu, or completely hides its tray icon in **Stealth mode** — re-launching `WindowsJumpscare.exe` signals the running instance to open Settings instead of spawning duplicate processes.
+- **Multi-Monitor & Per-Monitor DPI Overlays**: Transparent, top-most borderless windows dynamically scaled and synchronized across **all connected displays**, re-asserting topmost Z-order over fullscreen apps.
+- **Windows 11 Fluent Settings GUI**:
   - **Live Animated Preview**: Real-time thumbnail preview cycling through animation frames directly inside the settings window.
-  - **Adjustable Frequency**: Slider ranging from *Rare* (1 in 1,000,000 chance every 3s) to *Frequent* (1 in ~250,000 chance every 3s).
+  - **5-Tier Frequency Slider & Custom `1 in N` Odds**: Presets ranging from *Rare* (`1 in 1,000,000` every 3s) to *Fast* (`1 in 99,635` every 3s), plus direct numeric input for exact `1 in N` trigger probabilities.
+  - **Built-In Custom Jumpscare Importer**: Import single images, multi-frame sequences, or entire folders (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif`, `.tif`, `.tiff`, `.ico`, `.webp`) with optional custom `.wav` scream audio and custom frame delay directly from the UI.
   - **Instant Trigger Button**: Quick `⚡ Test Jumpscare` button for instant pranks and testing.
 - **Global Debug Shortcut**: Press `Ctrl + Shift + J` anywhere in Windows when running a `Debug` build to trigger a jumpscare immediately.
 - **Windows Autostart Integration**: One-click toggle switch to register or unregister the app in Windows Startup registry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`).
-- **Near-Zero Memory Footprint**: Uses pre-cached bitmap frames, aggressive garbage collection, and Win32 working-set memory trimming (`SetProcessWorkingSetSize`) to idle at negligible RAM usage.
-- **Fully Extensible via JSON**: Add custom creatures, custom image sequences, frame rates, and sound effects via simple JSON configuration.
+- **Resilient Audio & Near-Zero Memory Footprint**: Uses `SoundPlayer` to survive audio output device disconnects/switches, alongside pre-cached bitmap frames, aggressive GC, and Win32 working-set trimming (`SetProcessWorkingSetSize`) to idle at negligible RAM usage.
 
 https://github.com/user-attachments/assets/5c2a31c7-91f1-40b5-80c1-8bdb9ce36ce8
 
@@ -90,42 +92,43 @@ The application runs an asynchronous timer that rolls for a jumpscare every **3 
 | **Default** | `2` | `1 in 749,635` | ~26.0 days of continuous runtime |
 | **Increased** | `3` | `1 in 449,635` | ~15.6 days of continuous runtime |
 | **Frequent** | `4` | `1 in 249,635` | ~8.6 days of continuous runtime |
+| **Fast** | `5` | `1 in 99,635` | ~3.5 days of continuous runtime |
+| **Custom** | *Input box* | `1 in N` (`1` – `2,147,483,647`) | User-defined (`N × 3s` average) |
 
 > [!TIP]
-> You never have to wait for random chance to see a jumpscare — trigger one immediately at any time via the **`⚡ Test Jumpscare`** button in Settings, by right-clicking the tray icon and selecting **`Trigger jumpscare`**, or by pressing **`Ctrl + Shift + J`** anywhere in Windows (in `Debug` builds).
+> You never have to wait for random chance to see a jumpscare — enter custom odds (e.g., `1 in 10`), click **`⚡ Test Jumpscare`** in Settings, right-click the tray icon and select **`Trigger jumpscare`**, or press **`Ctrl + Shift + J`** anywhere in Windows (in `Debug` builds).
 
 ---
 
 ## Adding Custom Jumpscares
 
-Custom configuration is automatically generated and managed in:
+### Option 1: In-App Importer (Recommended)
+1. Open **Windows Jumpscare** settings and switch to the **Custom Jumpscare** tab.
+2. Enter a display name and choose **Select Image(s)...** or **Select Folder...** (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif`, `.tif`, `.tiff`, `.ico`, `.webp`).
+3. *(Optional)* Pick a custom `.wav` sound via **Select Audio (.wav)...** and set the **Frame duration** in milliseconds.
+4. Click **`+ Save Custom Jumpscare`** — it will appear immediately in the character selector (with a **Remove** button when selected).
+
+### Option 2: Manual JSON Configuration
+Custom configuration is stored in:
 ```
 %LOCALAPPDATA%\yakimi27\WindowsJumpscare\jumpscareConfig.json
 ```
 
-### Config Schema:
+#### Config Schema:
 ```json
 {
   "Jumpscares": [
     {
       "Name": "Custom Monster",
-      "AssetsPath": "assets/custom_monster",
+      "AssetsPath": "C:\\Jumpscares\\custom_monster",
       "FrameAmount": 20,
-      "FrameFrequency": 50
+      "FrameFrequency": 50,
+      "IsCustom": true,
+      "FramePaths": [],
+      "AudioPath": "C:\\Jumpscares\\custom_monster\\scream.wav"
     }
   ]
 }
-```
-
-### Assets Structure:
-Place consecutive PNG files (`1.png`, `2.png`, ... `N.png`) and an optional `scream.wav` sound effect inside your asset folder:
-```
-Desktop/Assets/custom_monster/
-├── 1.png
-├── 2.png
-├── ...
-├── 20.png
-└── scream.wav
 ```
 
 ---
@@ -172,13 +175,21 @@ dotnet run --project Desktop/Desktop.csproj -c Debug
 ```
 
 ### 2. Publish Self-Contained Release (Embedded .NET Runtime)
-```bash
+```powershell
 dotnet publish Desktop/Desktop.csproj -c Release -r win-x64 --self-contained true -o dist/app
+Compress-Archive -Path dist/app/* -DestinationPath dist/WindowsJumpscare-SelfContained.zip -Force
 ```
 
 ### 3. Publish Framework-Dependent Release (Lightweight)
-```bash
+```powershell
 dotnet publish Desktop/Desktop.csproj -c Release -r win-x64 --self-contained false -o dist/app-nsc
+Compress-Archive -Path dist/app-nsc/* -DestinationPath dist/WindowsJumpscare-FrameworkDependent.zip -Force
+```
+
+### 4. Build Windows Setup Installer (Inno Setup 6)
+```powershell
+iscc installer.iss
+# Outputs dist/WindowsJumpscare-Setup.exe
 ```
 ---
 
