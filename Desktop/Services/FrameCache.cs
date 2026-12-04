@@ -21,18 +21,21 @@ namespace Desktop
         private readonly byte _frameQuantity;
         private readonly short? _decodeWidth;
         private readonly string _entityAssetsPath;
+        private readonly bool _isCustom;
         private readonly IReadOnlyList<string>? _customFramePaths;
 
         public FrameCache(
             byte frameQuantity,
             string entityAssetsPath,
             short? decodeWidth = null,
-            IReadOnlyList<string>? customFramePaths = null)
+            IReadOnlyList<string>? customFramePaths = null,
+            bool isCustom = false)
         {
             _frameQuantity = frameQuantity;
             _decodeWidth = decodeWidth;
             _entityAssetsPath = entityAssetsPath ?? string.Empty;
             _customFramePaths = customFramePaths;
+            _isCustom = isCustom;
         }
 
         public FrameCache(JumpscareModel.Jumpscare jumpscare, short? decodeWidth = null)
@@ -40,7 +43,8 @@ namespace Desktop
                 jumpscare.FrameAmount,
                 jumpscare.AssetsPath,
                 decodeWidth,
-                jumpscare.FramePaths)
+                jumpscare.FramePaths,
+                jumpscare.IsCustom)
         {
         }
 
@@ -182,11 +186,14 @@ namespace Desktop
                 return frames;
             }
 
-            if (IsLocalFilesystemPath(_entityAssetsPath))
+            if (!_entityAssetsPath.StartsWith("pack://", StringComparison.OrdinalIgnoreCase))
             {
-                if (File.Exists(_entityAssetsPath))
+                bool isExplicitLocal = _isCustom || IsExplicitLocalFilesystemPath(_entityAssetsPath);
+                string candidateLocalPath = ResolveLocalPath(_entityAssetsPath);
+
+                if (File.Exists(candidateLocalPath) && IsSupportedImageFile(candidateLocalPath))
                 {
-                    var frame = CreateFrameFromLocalFile(_entityAssetsPath, 1);
+                    var frame = CreateFrameFromLocalFile(candidateLocalPath, 1);
                     if (frame != null)
                     {
                         frames.Add(frame);
@@ -194,28 +201,34 @@ namespace Desktop
                     return frames;
                 }
 
-                if (Directory.Exists(_entityAssetsPath))
+                if (Directory.Exists(candidateLocalPath))
                 {
-                    var discoveredFiles = DiscoverImageFilesInDirectory(_entityAssetsPath);
-                    int maxFrames = _frameQuantity > 0
-                        ? Math.Min((int)_frameQuantity, discoveredFiles.Count)
-                        : Math.Min((int)byte.MaxValue, discoveredFiles.Count);
-
-                    for (int i = 0; i < maxFrames; i++)
+                    var discoveredFiles = DiscoverImageFilesInDirectory(candidateLocalPath);
+                    if (discoveredFiles.Count > 0 || isExplicitLocal)
                     {
-                        var frame = CreateFrameFromLocalFile(discoveredFiles[i], i + 1);
-                        if (frame != null)
-                        {
-                            frames.Add(frame);
-                        }
-                    }
+                        int maxFrames = _frameQuantity > 0
+                            ? Math.Min((int)_frameQuantity, discoveredFiles.Count)
+                            : Math.Min((int)byte.MaxValue, discoveredFiles.Count);
 
-                    return frames;
+                        for (int i = 0; i < maxFrames; i++)
+                        {
+                            var frame = CreateFrameFromLocalFile(discoveredFiles[i], i + 1);
+                            if (frame != null)
+                            {
+                                frames.Add(frame);
+                            }
+                        }
+
+                        return frames;
+                    }
                 }
 
-                Trace.TraceWarning($"Custom jumpscare path does not exist (missing or moved): '{_entityAssetsPath}'");
-                Debug.WriteLine($"Custom jumpscare path does not exist (missing or moved): '{_entityAssetsPath}'");
-                return frames;
+                if (isExplicitLocal)
+                {
+                    Trace.TraceWarning($"Custom jumpscare path does not exist (missing or moved): '{_entityAssetsPath}'");
+                    Debug.WriteLine($"Custom jumpscare path does not exist (missing or moved): '{_entityAssetsPath}'");
+                    return frames;
+                }
             }
 
             for (int i = 1; i <= _frameQuantity; i++)
@@ -230,7 +243,7 @@ namespace Desktop
             return frames;
         }
 
-        private static bool IsLocalFilesystemPath(string path)
+        private static bool IsExplicitLocalFilesystemPath(string path)
         {
             if (string.IsNullOrWhiteSpace(path)) return false;
             if (path.StartsWith("pack://", StringComparison.OrdinalIgnoreCase)) return false;
@@ -240,7 +253,19 @@ namespace Desktop
                 return true;
             }
 
-            return Path.IsPathRooted(path) || File.Exists(path) || Directory.Exists(path);
+            return Path.IsPathRooted(path);
+        }
+
+        private static string ResolveLocalPath(string path)
+        {
+            if (Uri.TryCreate(path, UriKind.Absolute, out var uri) && uri.IsFile)
+            {
+                return uri.LocalPath;
+            }
+
+            return Path.IsPathRooted(path)
+                ? path
+                : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, path);
         }
 
         private BitmapImage? CreateFrameFromLocalFile(string filePath, int index)
@@ -284,7 +309,7 @@ namespace Desktop
         {
             try
             {
-                string trimmedPath = _entityAssetsPath.Trim('/');
+                string trimmedPath = _entityAssetsPath.Trim('/', '\\').Replace('\\', '/');
                 string packUriString = trimmedPath.StartsWith("pack://", StringComparison.OrdinalIgnoreCase)
                     ? $"{trimmedPath}/{index}.png"
                     : $"pack://application:,,,/{trimmedPath}/{index}.png";
